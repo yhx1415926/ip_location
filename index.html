@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EdgeOne Geolocation API - 免费地理位置信息接口</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .glass { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2); }
+        .gradient-text { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        pre { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+        pre::-webkit-scrollbar { width: 6px; }
+        pre::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+    <main class="max-w-3xl mx-auto px-4 py-10 flex-grow w-full">
+        <!-- Hero Section -->
+        <section class="text-center mb-10">
+            <div class="inline-flex items-center space-x-2 bg-white px-3 py-1 rounded-full border border-slate-200 mb-6 shadow-sm">
+                <div class="w-5 h-5 bg-blue-600 rounded flex items-center justify-center text-white text-[10px]">
+                    <i class="fas fa-location-dot"></i>
+                </div>
+                <span class="text-xs font-bold text-slate-600 tracking-tight">GeoAPI</span>
+            </div>
+            <h1 class="text-3xl md:text-4xl font-extrabold mb-3 tracking-tight">
+                <span class="gradient-text">EdgeOne GeoAPI</span>
+            </h1>
+            <p class="text-slate-500 text-sm max-w-md mx-auto leading-relaxed">
+                基于腾讯云边缘函数构建的轻量级地理位置识别接口。
+            </p>
+        </section>
+
+        <!-- Main Card -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden mb-10">
+            <!-- Prominent API URL -->
+            <div class="p-2 bg-white border-b border-slate-100 flex items-center">
+                <div class="px-4 py-2 bg-blue-600 text-white text-[10px] font-black rounded-xl uppercase tracking-widest ml-1">GET</div>
+                <div class="flex-grow px-4 overflow-hidden">
+                    <code id="apiUrl" class="text-blue-600 font-mono text-xs md:text-sm whitespace-nowrap font-semibold">/api/geo</code>
+                </div>
+                <button id="copyUrlBtn" class="p-3 text-slate-400 hover:text-blue-600 transition-colors" title="复制接口地址">
+                    <i class="far fa-copy text-sm"></i>
+                </button>
+            </div>
+
+            <!-- Demo Content -->
+            <div class="p-6 md:p-8">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h2 class="font-bold text-slate-800 text-base md:text-lg flex items-center">
+                            <span class="w-1.5 h-1.5 bg-green-500 rounded-full mr-2"></span>
+                            在线实时测试
+                        </h2>
+                        <p class="text-slate-500 text-[11px] mt-0.5">点击运行按钮，查看当前边缘节点的识别结果</p>
+                    </div>
+                    <button id="fetchBtn" class="bg-blue-600 text-white px-6 py-2 rounded-xl text-sm font-bold hover:bg-blue-700 transition-all flex items-center shadow-lg active:scale-95">
+                        <i class="fas fa-bolt mr-2 text-yellow-300 text-xs"></i> 运行
+                    </button>
+                </div>
+                
+                <!-- Result Area -->
+                <div class="bg-slate-900 rounded-2xl p-5 relative group shadow-inner">
+                    <div id="status" class="absolute top-4 right-4 text-[10px] font-mono"></div>
+                    <pre id="result" class="text-blue-300 font-mono text-xs leading-relaxed min-h-[180px] overflow-auto">点击上方“运行”按钮进行测试...</pre>
+                    <button id="copyBtn" class="absolute bottom-4 right-4 bg-slate-800/50 text-white/50 p-2 rounded-lg hover:bg-slate-700 hover:text-white transition-all opacity-0 group-hover:opacity-100" title="复制响应内容">
+                        <i class="far fa-copy text-xs"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Links -->
+        <div class="flex justify-center space-x-6 text-sm">
+            <a href="https://github.com/H2O-ME/EdgeOne-Pages-Functions-Geo" target="_blank" class="text-slate-500 hover:text-slate-900 transition flex items-center">
+                <i class="fab fa-github mr-1.5"></i>GitHub
+            </a>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-10 text-center">
+        <p class="text-xs text-slate-400">
+            Powered by <a href="https://tianhw.top" class="hover:text-blue-600 transition font-medium underline underline-offset-4">THW</a>
+        </p>
+    </footer>
+
+    <script>
+        const apiUrlElement = document.getElementById('apiUrl');
+        const copyUrlBtn = document.getElementById('copyUrlBtn');
+        
+        // 自动设置带域名的 API 地址
+        const fullUrl = window.location.origin + '/api/geo';
+        apiUrlElement.textContent = fullUrl;
+
+        // 接口地址复制功能
+        copyUrlBtn.addEventListener('click', () => {
+            navigator.clipboard.writeText(fullUrl);
+            const icon = copyUrlBtn.querySelector('i');
+            icon.className = 'fas fa-check text-green-400';
+            setTimeout(() => {
+                icon.className = 'far fa-copy text-sm';
+            }, 2000);
+        });
+
+        const fetchBtn = document.getElementById('fetchBtn');
+        const result = document.getElementById('result');
+        const status = document.getElementById('status');
+        const copyBtn = document.getElementById('copyBtn');
+
+        fetchBtn.addEventListener('click', async () => {
+            status.innerHTML = '<span class="text-blue-600"><i class="fas fa-spinner fa-spin mr-1"></i> 正在从边缘节点请求数据...</span>';
+            result.classList.add('opacity-50');
+            
+            try {
+                const startTime = performance.now();
+                const response = await fetch('/api/geo');
+                const endTime = performance.now();
+                const duration = Math.round(endTime - startTime);
+
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                
+                const data = await response.json();
+                result.textContent = JSON.stringify(data, null, 2);
+                result.classList.remove('opacity-50');
+                status.innerHTML = `<span class="text-green-600"><i class="fas fa-check-circle mr-1"></i> 请求成功 (耗时 ${duration}ms)</span>`;
+            } catch (error) {
+                result.textContent = '// 错误信息\n' + error.message;
+                result.classList.remove('opacity-50');
+                status.innerHTML = '<span class="text-red-600"><i class="fas fa-exclamation-triangle mr-1"></i> 请求失败</span>';
+            }
+        });
+
+        copyBtn.addEventListener('click', () => {
+            navigator.clipboard.writeText(result.textContent);
+            const icon = copyBtn.querySelector('i');
+            icon.className = 'fas fa-check text-green-500';
+            setTimeout(() => {
+                icon.className = 'far fa-copy';
+            }, 2000);
+        });
+    </script>
+</body>
+</html>

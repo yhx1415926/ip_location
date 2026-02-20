@@ -1,0 +1,12 @@
+{
+  "name": "edgeone-geo-api",
+  "version": "1.0.0",
+  "description": "A geolocation API built with EdgeOne Pages Edge Functions",
+  "scripts": {
+    "dev": "edgeone pages dev",
+    "deploy": "git push"
+  },
+  "devDependencies": {
+    "edgeone": "latest"
+  }
+}
